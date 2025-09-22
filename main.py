@@ -1,17 +1,15 @@
 import csv 
 
-class Account : 
+class Customer : 
     
-    def __init__(self, balnce=0):
-        self.balance = balance 
+    def __init__(self, account_id, first_name, last_name, password):
+         self.account_id = account_id
+         self.first_name = first_name 
+         self.last_name = last_name 
+         self.password = password
+         self.overdrafts = 0 
+         self.active = True
+         
+         
         
-    
-    def withdraw_Money():
-        pass
-    
-    def Deposit_Money():
-        pass
-    
-    def Transfer_Money():
-        pass
-    
+        
