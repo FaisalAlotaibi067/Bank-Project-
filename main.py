@@ -18,7 +18,7 @@ class Account:
     Fee = 35
     
     def __init__(self, checking = 0, savings = 0):
-     self.balnce_checking = float(checking)
+     self.balance_checking = float(checking)
      self.balance_savings = float(savings)
      
      
@@ -26,15 +26,15 @@ class Account:
           if amount < 0:
                raise ValueError("Amount must be positive.")
           if account == "checking":
-              self.balnce_checking += amount
+              self.balance_checking += amount
           else:
               self.balance_savings += amount
               
-    def Withdraw(self, amount, account="checking"):
+    def withdraw(self, amount, account="checking"):
           if amount < 0:
                raise ValueError("Amount must be positive.")
           if account == "checking":
-              self.balnce_checking -= amount
+              self.balance_checking -= amount
           else:
               self.balance_savings -= amount
           
