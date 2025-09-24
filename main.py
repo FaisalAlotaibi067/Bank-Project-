@@ -45,7 +45,8 @@ class Bank:
     def __init__(self,csv_file = "bank.csv"):
         self.csv_file = csv_file 
         self.accounts = {}
-        
+        self.load_accounts()
+
     
         
         
