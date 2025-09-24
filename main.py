@@ -19,7 +19,8 @@ class Account:
     overdrafts = -100
     Fee = 35
     
-    def __init__(self, checking = 0, savings = 0):
+    def __init__(self,account_id, checking = 0, savings = 0):
+     self.account_id = account_id 
      self.balance_checking = float(checking)
      self.balance_savings = float(savings)
      
@@ -36,9 +37,15 @@ class Account:
           if amount < 0:
                raise ValueError("Amount must be positive.")
           if account == "checking":
-              self.balance_checking -= amount
-          else:
+           if amount > self.balance_checking:
+               raise ValueError("insufficient funds")
+           self.balance_checking -= amount
+          elif account == "savings":
+              if amount > self.balance_savings:
+                  raise ValueError("insufficient funds")
               self.balance_savings -= amount
+          else:
+              raise ValueError("Invalid account type")
               
               
 class Bank:
@@ -46,9 +53,22 @@ class Bank:
         self.csv_file = csv_file 
         self.accounts = {}
         self.load_accounts()
-
-    
         
+        
+    def load_accounts(self):
+        
+        with open(self.csv_file, "r") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                acc = Account(
+                    account_id=row["account_id"], 
+                    checking=row["balance_checking"],
+                    savings=row["balance_savings"]
+                    
+                )
+                self.accounts[acc.account_id] = acc
+            
+                 
         
     
           

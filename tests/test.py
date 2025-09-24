@@ -1,12 +1,13 @@
 import unittest 
-from main import Account
+import csv
+from main import Account, Bank
 
 
 
 class TestAcount(unittest.TestCase):
     
     def setUp(self):
-        self.acc = Account(1000, 5000)
+        self.acc = Account(account_id=1,checking=1000, savings=5000)
 
     def test_initial_balance(self):
         self.assertEqual(self.acc.balance_checking, 1000)
@@ -35,3 +36,15 @@ class TestAcount(unittest.TestCase):
     def test_negative_withdraw(self):
         with self.assertRaises(ValueError):
             self.acc.withdraw(-100)
+            
+class TestBank(unittest.TestCase):
+    
+    def test_load_accounts(self):
+        bank = Bank("tests/bank.csv")
+        bank.load_accounts()
+        self.assertTrue(len(bank.accounts) > 0)
+        acc_ids = list(bank.accounts.keys())
+        self.assertEqual(bank.accounts[acc_ids[0]].balance_checking  > 0, True)
+        self.assertEqual(bank.accounts[acc_ids[0]].balance_savings  > 0, True)
+        
+        
