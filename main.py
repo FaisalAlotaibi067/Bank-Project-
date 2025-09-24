@@ -2,8 +2,10 @@ import csv
 
 class Customer : 
     
-    def __init__(self, account_id, first_name, last_name, password):
-         self.account_id = account_id
+    Id  = 0 
+    def __init__(self, first_name, last_name, password):
+         Customer.id += 1 
+         self.account_id = Customer.Id
          self.first_name = first_name 
          self.last_name = last_name 
          self.password = password
@@ -37,6 +39,17 @@ class Account:
               self.balance_checking -= amount
           else:
               self.balance_savings -= amount
+              
+              
+class Bank:
+    def __init__(self,csv_file = "bank.csv"):
+        self.csv_file = csv_file 
+        self.accounts = {}
+        
+    
+        
+        
+    
           
               
               
