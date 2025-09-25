@@ -71,6 +71,20 @@ class Bank:
                 )
                 self.accounts[acc.account_id] = acc
                 
+    def transfer(self, from_acc, to_acc, amount):
+        if from_acc not in self.accounts:
+            raise ValueError("Accont does not exist")
+        if to_acc not in self.accounts:
+            raise ValueError("To Account not exist!")
+        if amount <=0 :
+            raise ValueError("You Dont have enough money")           
+            
+        from_acc = self.accounts[from_acc]
+        to_acc = self.accounts[to_acc]
+        
+        from_acc.withdraw(amount)
+        to_acc.deposit(amount)
+                
                 
     
           
