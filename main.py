@@ -2,16 +2,22 @@ import csv
 
 class Customer : 
     
-    Id  = 0 
-    def __init__(self, first_name, last_name, password):
-         Customer.id += 1 
-         self.account_id = Customer.Id
-         self.first_name = first_name 
-         self.last_name = last_name 
-         self.password = password
-         self.overdrafts = 0 
-         self.active = True
+    id  = 0 
+    def __init__(self, first_name, last_name, password, account_id=None, checking=0, savings=0):
          
+        if account_id is None:
+             
+            Customer.id += 1
+            self.account_id = Customer.id
+        else:
+            self.account_id = int(account_id)
+             
+        self.first_name = first_name 
+        self.last_name = last_name 
+        self.password = password
+        self.overdrafts = 0 
+        self.active = True
+        self.account = Account(self.account_id, checking, savings)
          
         
 class Account:
@@ -30,9 +36,12 @@ class Account:
                raise ValueError("Amount must be positive.")
           if account == "checking":
               self.balance_checking += amount
-          else:
+          elif account=="savings":
               self.balance_savings += amount
-              
+          else:
+              raise ValueError("invalid account type")
+          
+          
     def withdraw(self, amount, account="checking"):
           if amount < 0:
                raise ValueError("Amount must be positive.")
@@ -60,30 +69,30 @@ class Bank:
         with open(self.csv_file, "r") as f:
             reader = csv.DictReader(f)
             for row in reader:
-                acc = Account(
+                acc = Customer(
                     account_id=row["account_id"],
                     first_name=row["first_name"],
                     last_name=row["last_name"],
                     password=row["password"],
-                    checking=row["balance_checking"],
-                    savings=row["balance_savings"]
+                    checking=float(row["balance_checking"]),
+                    savings=float(row["balance_savings"])
                     
                 )
                 self.accounts[acc.account_id] = acc
                 
     def transfer(self, from_acc, to_acc, amount):
         if from_acc not in self.accounts:
-            raise ValueError("Accont does not exist")
+            raise ValueError("Account does not exist")
         if to_acc not in self.accounts:
             raise ValueError("To Account not exist!")
         if amount <=0 :
-            raise ValueError("You Dont have enough money")           
+            raise ValueError("Amount must be positive")           
             
-        from_acc = self.accounts[from_acc]
-        to_acc = self.accounts[to_acc]
+        from_customer = self.accounts[from_acc]
+        to_customer = self.accounts[to_acc]
         
-        from_acc.withdraw(amount)
-        to_acc.deposit(amount)
+        from_customer.account.withdraw(amount)
+        to_customer.account.deposit(amount)
                 
                 
     
