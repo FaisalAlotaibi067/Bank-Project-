@@ -61,15 +61,17 @@ class Bank:
             reader = csv.DictReader(f)
             for row in reader:
                 acc = Account(
-                    account_id=row["account_id"], 
+                    account_id=row["account_id"],
+                    first_name=row["first_name"],
+                    last_name=row["last_name"],
+                    password=row["password"],
                     checking=row["balance_checking"],
                     savings=row["balance_savings"]
                     
                 )
                 self.accounts[acc.account_id] = acc
-            
-                 
-        
+                
+                
     
           
               
