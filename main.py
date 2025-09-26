@@ -98,6 +98,26 @@ class Bank:
     
     
     
+    def save_accounts(self):
+        with open(self.csv_file, "w", ) as f:
+             fieldnames = ["account_id","first_name","last_name", "password", "balance_checking", "balance_savings"]
+             writer = csv.DictWriter(f, fieldnames=fieldnames)
+             writer.writeheader()
+             for acc in self.accounts.values():
+                 writer.writerow({
+                     "account_id": acc.account_id,
+                     "first_name": acc.first_name,
+                     "last_name": acc.last_name,
+                     "password": acc.password,
+                     "balance_checking": acc.account.balance_checking,
+                     "balance_savings": acc.account.balance_savings
+                     
+                     
+                 })
+                 
+            
+    
+    
                 
     def transfer(self, from_acc, to_acc, amount):
         if from_acc not in self.accounts:
