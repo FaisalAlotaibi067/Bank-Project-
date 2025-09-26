@@ -89,6 +89,15 @@ class Bank:
                 )
                 self.accounts[acc.account_id] = acc
     
+    
+    
+    def add_customer(self, first_name, last_name, password, checking=0, savings=0):
+        new_customer = Customer(first_name, last_name, password, checking=checking, savings=savings)
+        self.accounts[new_customer.account_id] = new_customer 
+        return new_customer
+    
+    
+    
                 
     def transfer(self, from_acc, to_acc, amount):
         if from_acc not in self.accounts:
