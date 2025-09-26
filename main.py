@@ -43,18 +43,27 @@ class Account:
           
           
     def withdraw(self, amount, account="checking"):
-          if amount < 0:
-               raise ValueError("Amount must be positive.")
-          if account == "checking":
-           if amount > self.balance_checking:
-               raise ValueError("insufficient funds")
-           self.balance_checking -= amount
-          elif account == "savings":
-              if amount > self.balance_savings:
-                  raise ValueError("insufficient funds")
-              self.balance_savings -= amount
-          else:
-              raise ValueError("Invalid account type")
+        if amount < 0:
+          raise ValueError("Amount must be positive.")
+
+        if account == "checking":
+            if amount > self.balance_checking + 100:
+               raise ValueError("")
+            self.balance_checking -= amount
+            if self.balance_checking < 0:
+              self.balance_checking -= 35
+              
+                
+        elif account == "savings":
+            if amount > self.balance_savings + 100: 
+               raise ValueError("")
+            self.balance_savings -= amount
+            if self.balance_savings < 0:
+              self.balance_savings -= 35 
+             
+        else:
+             raise ValueError("Invalid account type")
+
               
               
 class Bank:
@@ -79,6 +88,7 @@ class Bank:
                     
                 )
                 self.accounts[acc.account_id] = acc
+    
                 
     def transfer(self, from_acc, to_acc, amount):
         if from_acc not in self.accounts:
@@ -93,6 +103,10 @@ class Bank:
         
         from_customer.account.withdraw(amount)
         to_customer.account.deposit(amount)
+        
+        
+        
+    
                 
                 
     
