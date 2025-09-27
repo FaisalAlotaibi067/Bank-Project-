@@ -137,54 +137,71 @@ def main():
     bank = Bank("./bank.csv")
     while True:
         print("\n=== Welcome to ACME ")
-        acc_id = int(input("Enter your account ID or ('0 to exit'): "))
-        if acc_id == 0 :
-            break
-        password = input("Enter password: ")
-            
-        if acc_id not in bank.accounts or bank.accounts[acc_id].password != password:
-            print("invalid ID or password , try again")
-            continue 
-        print(f"Welcome {bank.accounts[acc_id].first_name}!")
-            
-            
-        while True:
-            print("\n1. show Balance ")
-            print("2 - Deposit")
-            print("3 - Withdreaw")
-            print("4 - Transfer")
-            print("5 - logout")
-            choice = input("Choose Number: ")
-                
-                
-            if choice == "1":
-                acc = bank.accounts[acc_id]
-                print(f"Checking: {acc.account.balance_checking}")
-                print(f"Savings: {acc.account.balance_savings}")
-                    
-                    
-            elif choice == "2":
-                amt = float(input("Enter amount to deposit: "))
-                bank.deposit(acc_id, amt, "checking")
-                
-                
-            elif choice == "3":
-                amt = float(input("Enter amount to Withdraw: "))
-                bank.withdraw(acc_id, amt, "checking")
-                     
-                     
-                     
-            elif choice == "4": 
-                target_id = int(input("Enter target account ID: "))
-                amt = float(input("Enter amount to transfer: "))
-                bank.transfer(acc_id, target_id, amt )
-                print("Transfer completed ")
-                    
-            elif choice == "5": 
-                print("logging out")
+        print("1 - Login")
+        print("2 - Register")
+        print("0 - Exit")
+        choice = input("Choose Number:")
+        
+        if choice == "1":            
+            acc_id = int(input("Enter your account ID: "))
+            if acc_id == 0 :
                 break
-            else:
-                print("Invalid option")    
+            password = input("Enter password: ")
+            
+            if acc_id not in bank.accounts or bank.accounts[acc_id].password != password:
+                print("invalid ID or password , try again")
+                continue 
+            print(f"Welcome {bank.accounts[acc_id].first_name}!")
+            
+            
+            while True:
+                print("\n1. show Balance ")
+                print("2 - Deposit")
+                print("3 - Withdreaw")
+                print("4 - Transfer")
+                print("5 - logout")
+                choice = input("Choose Number: ")
+                    
+                    
+                if choice == "1":
+                    acc = bank.accounts[acc_id]
+                    print(f"Checking: {acc.account.balance_checking}")
+                    print(f"Savings: {acc.account.balance_savings}")
+                        
+                        
+                elif choice == "2":
+                    amt = float(input("Enter amount to deposit: "))
+                    bank.deposit(acc_id, amt, "checking")
+                    
+                    
+                elif choice == "3":
+                    amt = float(input("Enter amount to Withdraw: "))
+                    bank.withdraw(acc_id, amt, "checking")
+                        
+                        
+                        
+                elif choice == "4": 
+                    target_id = int(input("Enter target account ID: "))
+                    amt = float(input("Enter amount to transfer: "))
+                    bank.transfer(acc_id, target_id, amt )
+                    print("Transfer completed ")
+                        
+                elif choice == "5": 
+                    print("logging out")
+                    break
+                else:
+                    print("Invalid option")    
+        
+        
+        elif choice == "2":
+            first_name = input("First Name: ")
+            last_name = input("Last Name:")
+            password = input("Password: ")
+            new_acc = bank.add_customer(first_name, last_name, password)
+            bank.save_accounts()
+            print(f"Account Created Your ID: {new_acc.account_id}")
+                     
+                
                 
                 
 if __name__ == "__main__":                
