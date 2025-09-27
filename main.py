@@ -67,7 +67,7 @@ class Account:
               
               
 class Bank:
-    def __init__(self,csv_file = "bank.csv"):
+    def __init__(self,csv_file = "./bank.csv"):
         self.csv_file = csv_file 
         self.accounts = {}
         self.load_accounts()
@@ -113,10 +113,7 @@ class Bank:
                      "balance_savings": acc.account.balance_savings
                      
                      
-                 })
-                 
-            
-    
+                 })     
     
                 
     def transfer(self, from_acc, to_acc, amount):
@@ -132,13 +129,66 @@ class Bank:
         
         from_customer.account.withdraw(amount)
         to_customer.account.deposit(amount)
+        self.save_accounts()
         
         
-        
-    
+           
+def main():
+    bank = Bank("./bank.csv")
+    while True:
+        print("\n=== Welcome to ACME ")
+        acc_id = int(input("Enter your account ID or ('0 to exit'): "))
+        if acc_id == 0 :
+            break
+        password = input("Enter password: ")
+            
+        if acc_id not in bank.accounts or bank.accounts[acc_id].password != password:
+            print("invalid ID or password , try again")
+            continue 
+        print(f"Welcome {bank.accounts[acc_id].first_name}!")
+            
+            
+        while True:
+            print("\n1. show Balance ")
+            print("2 - Deposit")
+            print("3 - Withdreaw")
+            print("4 - Transfer")
+            print("5 - logout")
+            choice = input("Choose Number: ")
                 
                 
-    
+            if choice == "1":
+                acc = bank.accounts[acc_id]
+                print(f"Checking: {acc.account.balance_checking}")
+                print(f"Savings: {acc.account.balance_savings}")
+                    
+                    
+            elif choice == "2":
+                amt = float(input("Enter amount to deposit: "))
+                bank.deposit(acc_id, amt, "checking")
+                
+                
+            elif choice == "3":
+                amt = float(input("Enter amount to Withdraw: "))
+                bank.withdraw(acc_id, amt, "checking")
+                     
+                     
+                     
+            elif choice == "4": 
+                target_id = int(input("Enter target account ID: "))
+                amt = float(input("Enter amount to transfer: "))
+                bank.transfer(acc_id, target_id, amt )
+                print("Transfer completed ")
+                    
+            elif choice == "5": 
+                print("logging out")
+                break
+            else:
+                print("Invalid option")    
+                
+                
+if __name__ == "__main__":                
+    main()
           
               
               
