@@ -22,16 +22,21 @@ class Customer :
         
 class Account:
     
-    overdrafts = -100
-    Fee = 35
+    overdraft_limit = -100
+    fee = 35
+    max_overdrafts = 2
     
     def __init__(self,account_id, checking = 0, savings = 0):
      self.account_id = account_id 
      self.balance_checking = float(checking)
      self.balance_savings = float(savings)
+     self.overdraft_count = 0
+     self.active = True
      
      
     def deposit(self, amount, account="checking"):
+          if not self.active:
+              raise ValueError("Account is not active")
           if amount < 0:
                raise ValueError("Amount must be positive.")
           if account == "checking":
@@ -42,29 +47,34 @@ class Account:
               raise ValueError("invalid account type")
           
           
-    def withdraw(self, amount, account="checking"):
+    def withdraw(self, amount, account="checking"):  
+        if not self.active:
+            raise ValueError("Account is not active")
         if amount < 0:
           raise ValueError("Amount must be positive.")
 
         if account == "checking":
-            if amount > self.balance_checking + 100:
-               raise ValueError("")
+            if amount > self.balance_checking - self.overdraft_limit:
+               raise ValueError("Insufficient funds including overdraft limit")
             self.balance_checking -= amount
             if self.balance_checking < 0:
-              self.balance_checking -= 35
-              
+              self.balance_checking -= self.fee
+              self.overdraft_count += 1
                 
         elif account == "savings":
-            if amount > self.balance_savings + 100: 
-               raise ValueError("")
+            if amount > self.balance_savings - amount < self.overdraft_limit: 
+               raise ValueError("Overdraft limit reached")
             self.balance_savings -= amount
             if self.balance_savings < 0:
-              self.balance_savings -= 35 
+              self.balance_savings -= self.fee 
+              self.overdraft_count += 1 
              
         else:
              raise ValueError("Invalid account type")
          
-
+        if self.overdraft_count >= self.max_overdrafts:
+              self.active = False
+              raise ValueError("Account is not active due too many overdrafts")
               
               
 class Bank:
@@ -146,7 +156,20 @@ class Bank:
         self.accounts[acc_id].account.withdraw(amount, account)
         self.save_accounts()    
         
-           
+    
+    def transfer_between(self, acc_id, amount, from_account="checking"):
+        if from_account == "checking":
+            to_account = "savings"
+            self.accounts[acc_id].account.withdraw(amount, from_account)
+            self.accounts[acc_id].account.deposit(amount, to_account)
+            
+                        
+        elif from_account == "savings":
+            to_account = "checking"
+            self.accounts[acc_id].account.withdraw(amount, from_account)
+            self.accounts[acc_id].account.deposit(amount, to_account)
+             
+        self.save_accounts()    
 def main():
     bank = Bank("./bank.csv")
     while True:
@@ -173,7 +196,8 @@ def main():
                 print("2 - Deposit")
                 print("3 - Withdreaw")
                 print("4 - Transfer")
-                print("5 - logout")
+                print("5 - Transfer Between Your Accounts ")
+                print("6 - logout")
                 choice = input("Choose Number: ")
                     
                     
@@ -199,8 +223,22 @@ def main():
                     amt = float(input("Enter amount to transfer: "))
                     bank.transfer(acc_id, target_id, amt )
                     print("Transfer completed ")
+                    
+                    
+                elif choice == "5":
+                    amt = float(input("Enter amount to transfer:"))
+                    print("Choose from account:\n1 - Checking\n2 - Savings")
+                    from_choice = input("Choose number: ")
+                    if from_choice == "1":
+                        bank.transfer_between(acc_id, amt, "checking")
+                    elif from_choice == "2":
+                        bank.transfer_between(acc_id, amt, "savings")
+                    else:
+                        print("Invalid choice")
+                    print("Transfer completed")        
                         
-                elif choice == "5": 
+                        
+                elif choice == "6": 
                     print("logging out")
                     break
                 else:
