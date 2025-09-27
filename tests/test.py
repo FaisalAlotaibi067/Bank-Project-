@@ -39,12 +39,25 @@ class TestAcount(unittest.TestCase):
             
 class TestBank(unittest.TestCase):
     
+    
+    def setUp(self):
+        self.bank = Bank("tests/bank.csv")
+    
     def test_load_accounts(self):
-        bank = Bank("tests/bank.csv")
-        bank.load_accounts()
-        self.assertTrue(len(bank.accounts) > 0)
-        acc_ids = list(bank.accounts.keys())
-        self.assertEqual(bank.accounts[acc_ids[0]].balance_checking  > 0, True)
-        self.assertEqual(bank.accounts[acc_ids[0]].balance_savings  > 0, True)
+        self.bank.load_accounts()
+        self.assertTrue(len(self.bank.accounts) > 0)
+        acc_ids = list(self.bank.accounts.keys())
+        self.assertTrue(self.bank.accounts[acc_ids[0]].account.balance_checking > 0)
+        self.assertTrue(self.bank.accounts[acc_ids[0]].account.balance_savings > 0)
+        
+        
+        
+        
+    def test_add_customer(self):
+        acc = self.bank.add_customer("Test", "User", "pass123", checking=100, savings=50 )
+        self.assertIn(acc.account_id, self.bank.accounts)
+        self.assertEqual(acc.account.balance_checking, 100)
+        self.assertEqual(acc.account.balance_savings, 50)
+        
         
         
