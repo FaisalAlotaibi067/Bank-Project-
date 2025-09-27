@@ -63,6 +63,7 @@ class Account:
              
         else:
              raise ValueError("Invalid account type")
+         
 
               
               
@@ -130,7 +131,20 @@ class Bank:
         from_customer.account.withdraw(amount)
         to_customer.account.deposit(amount)
         self.save_accounts()
+    
+    
+    def deposit(self, acc_id, amount, account="checking"):
+        if acc_id not in self.accounts:
+            raise ValueError("Account does not exist")
+        self.accounts[acc_id].account.deposit(amount, account)
+        self.save_accounts()    
         
+        
+    def withdraw(self, acc_id, amount, account="checking"):
+        if acc_id not in self.accounts:
+            raise ValueError("Account does not exist")
+        self.accounts[acc_id].account.withdraw(amount, account)
+        self.save_accounts()    
         
            
 def main():
