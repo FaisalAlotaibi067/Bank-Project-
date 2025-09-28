@@ -15,7 +15,7 @@ class Customer :
         self.first_name = first_name 
         self.last_name = last_name 
         self.password = password
-        self.overdrafts = 0 
+        self.overdraft = 0 
         self.active = True
         self.account = Account(self.account_id, checking, savings)
          
@@ -30,51 +30,66 @@ class Account:
      self.account_id = account_id 
      self.balance_checking = float(checking)
      self.balance_savings = float(savings)
-     self.overdraft_count = 0
+     self.overdraft = 0
      self.active = True
      
      
     def deposit(self, amount, account="checking"):
           if not self.active:
-              raise ValueError("Account is not active")
+              print("Account is not active")
           if amount < 0:
-               raise ValueError("Amount must be positive.")
+               print("Amount must be positive.")
           if account == "checking":
               self.balance_checking += amount
           elif account=="savings":
               self.balance_savings += amount
           else:
-              raise ValueError("invalid account type")
+              print("invalid account type")
+          
+          self.reactive()
+          
+          
+    def reactive(self):
+        if self.balance_checking >= 0 :
+            self.active = True
+            self.overdraft = 0       
           
           
     def withdraw(self, amount, account="checking"):  
         if not self.active:
-            raise ValueError("Account is not active")
+            print("Account is not active")
+            return
         if amount < 0:
-          raise ValueError("Amount must be positive.")
+          print("Amount must be positive.")
+          return
 
         if account == "checking":
-            if amount > self.balance_checking - self.overdraft_limit:
-               raise ValueError("Insufficient funds including overdraft limit")
+            if amount > self.balance_checking - amount < self.overdraft_limit:
+               print("Insufficient funds including overdraft limit")
+               return
             self.balance_checking -= amount
             if self.balance_checking < 0:
               self.balance_checking -= self.fee
-              self.overdraft_count += 1
+              if self.balance_checking < self.overdraft_limit:
+                 self.balance_checking = self.overdraft_limit
+              self.overdraft += 1
+              print("overdraft applied")
+
                 
         elif account == "savings":
             if amount > self.balance_savings - amount < self.overdraft_limit: 
-               raise ValueError("Overdraft limit reached")
+               print("Overdraft limit reached")
             self.balance_savings -= amount
             if self.balance_savings < 0:
               self.balance_savings -= self.fee 
-              self.overdraft_count += 1 
+              self.overdraft += 1
              
         else:
-             raise ValueError("Invalid account type")
+             print("Invalid account type")
          
-        if self.overdraft_count >= self.max_overdrafts:
+        if self.overdraft >= self.max_overdrafts:
               self.active = False
-              raise ValueError("Account is not active due too many overdrafts")
+        else: print("Account is not active due too many overdrafts")
               
               
 class Bank:
@@ -98,6 +113,7 @@ class Bank:
                     savings=float(row["balance_savings"])
                     
                 )
+                acc.account.overdraft = int(row.get("overdraft", 0 ))
                 self.accounts[acc.account_id] = acc
     
     
@@ -111,7 +127,7 @@ class Bank:
     
     def save_accounts(self):
         with open(self.csv_file, "w", ) as f:
-             fieldnames = ["account_id","first_name","last_name", "password", "balance_checking", "balance_savings"]
+             fieldnames = ["account_id","first_name","last_name", "password", "balance_checking", "balance_savings", "overdraft"]
              writer = csv.DictWriter(f, fieldnames=fieldnames)
              writer.writeheader()
              for acc in self.accounts.values():
@@ -121,7 +137,8 @@ class Bank:
                      "last_name": acc.last_name,
                      "password": acc.password,
                      "balance_checking": acc.account.balance_checking,
-                     "balance_savings": acc.account.balance_savings
+                     "balance_savings": acc.account.balance_savings,
+                     "overdraft": acc.account.overdraft
                      
                      
                  })     
@@ -129,11 +146,11 @@ class Bank:
                 
     def transfer(self, from_acc, to_acc, amount):
         if from_acc not in self.accounts:
-            raise ValueError("Account does not exist")
+            print("Account does not exist")
         if to_acc not in self.accounts:
-            raise ValueError("To Account not exist!")
+            print("To Account not exist!")
         if amount <=0 :
-            raise ValueError("Amount must be positive")           
+            print("Amount must be positive")           
             
         from_customer = self.accounts[from_acc]
         to_customer = self.accounts[to_acc]
@@ -145,14 +162,14 @@ class Bank:
     
     def deposit(self, acc_id, amount, account="checking"):
         if acc_id not in self.accounts:
-            raise ValueError("Account does not exist")
+            print("Account does not exist")
         self.accounts[acc_id].account.deposit(amount, account)
         self.save_accounts()    
         
         
     def withdraw(self, acc_id, amount, account="checking"):
         if acc_id not in self.accounts:
-            raise ValueError("Account does not exist")
+            print("Account does not exist")
         self.accounts[acc_id].account.withdraw(amount, account)
         self.save_accounts()    
         
@@ -258,12 +275,3 @@ def main():
                 
 if __name__ == "__main__":                
     main()
-          
-              
-              
-
-     
-     
-    
-
-        
